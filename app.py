@@ -5,6 +5,7 @@
 - train_model.py 가 joblib 로 저장한 모델을 불러와(재학습 없이) 예측에만 사용한다.
 - 하나의 주제(공유자전거 운영 지원) 아래 3가지 기능을 제공한다.
     기능 A. 시간대별 대여 수요 예측
+    기능 B. 일일 예상 수익 계산
 
 [실행]  python app.py
 """
@@ -188,6 +189,42 @@ def feature_a(model, meta):
 
 
 # ---------------------------------------------------------------
+# 기능 B. 일일 예상 수익 계산
+# ---------------------------------------------------------------
+def feature_b(model, meta):
+    print(f"\n[기능 B] 일일 예상 수익 계산")
+    print("하루 24시간의 수요를 모두 예측해 예상 대여 건수와 매출을 계산합니다.")
+    cond = read_common_conditions(meta)
+    fare = ask_float("1회 대여당 평균 요금 (원)", 0, 100000,
+                     default=meta.get("default_fare", 1000))
+
+    hourly = []
+    for h in range(24):
+        cond_hour = dict(cond)
+        pred = predict_count(model, meta, hour=h, **cond_hour)
+        hourly.append((h, pred))
+
+    total = sum(p for _, p in hourly)
+    revenue = total * fare
+    top3 = sorted(hourly, key=lambda x: x[1], reverse=True)[:3]
+
+    print(SUB)
+    print(f"예상 일일 대여 건수: 약 {total:.0f} 건")
+    print(f"1회 {fare:,.0f}원 기준 예상 매출: 약 {revenue:,.0f} 원")
+    print(f"건당 요금을 100원 올리면: 약 {(total * (fare + 100)):,.0f} 원 "
+          f"({total * 100:+,.0f}원)")
+    print("수요가 몰리는 시간대 TOP 3:")
+    for h, p in top3:
+        print(f"  ▸ {h:02d}시 : 약 {p:.0f} 건 (약 {p * fare:,.0f}원)")
+    print(SUB)
+    print("시간대별 예측 분포 (건)")
+    for start in range(0, 24, 6):
+        block = hourly[start:start + 6]
+        bar = " ".join(f"{h:02d}시:{p:4.0f}" for h, p in block)
+        print("  " + bar)
+
+
+# ---------------------------------------------------------------
 # 메인 메뉴
 # ---------------------------------------------------------------
 def show_intro(meta):
@@ -209,11 +246,14 @@ def main():
     while True:
         print("\n메뉴를 선택하세요.")
         print("  1. 시간대별 대여 수요 예측")
+        print("  2. 일일 예상 수익 계산")
         print("  0. 종료")
         choice = input("선택: ").strip()
 
         if choice == "1":
             feature_a(model, meta)
+        elif choice == "2":
+            feature_b(model, meta)
         elif choice == "0":
             print("\n서비스를 종료합니다.")
             break

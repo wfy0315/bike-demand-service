@@ -1,0 +1,117 @@
+{
+  "model_file": "bike_demand_model.joblib",
+  "target": "cnt (시간당 대여 건수)",
+  "feature_columns": [
+    "yr",
+    "holiday",
+    "workingday",
+    "temp",
+    "atemp",
+    "hum",
+    "windspeed",
+    "hr_sin",
+    "hr_cos",
+    "mnth_sin",
+    "mnth_cos",
+    "wd_sin",
+    "wd_cos",
+    "season_1",
+    "season_2",
+    "season_3",
+    "season_4",
+    "weather_1",
+    "weather_2",
+    "weather_3",
+    "weather_4"
+  ],
+  "train_rows": 13903,
+  "test_rows": 3476,
+  "best_params": {
+    "l2_regularization": 0.0,
+    "learning_rate": 0.1,
+    "max_iter": 300,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 20
+  },
+  "cv_best_r2": 0.7599,
+  "metrics": {
+    "model": "튜닝 후 최종 모델",
+    "r2": 0.9069,
+    "mae": 44.81,
+    "rmse": 67.29
+  },
+  "comparison": [
+    {
+      "model": "LinearRegression",
+      "r2": 0.444,
+      "mae": 120.74,
+      "rmse": 164.41
+    },
+    {
+      "model": "Ridge(alpha=1.0)",
+      "r2": 0.444,
+      "mae": 120.74,
+      "rmse": 164.41
+    },
+    {
+      "model": "RandomForest",
+      "r2": 0.8624,
+      "mae": 54.7,
+      "rmse": 81.78
+    },
+    {
+      "model": "GradientBoosting",
+      "r2": 0.7513,
+      "mae": 75.94,
+      "rmse": 109.95
+    },
+    {
+      "model": "HistGradientBoosting",
+      "r2": 0.8996,
+      "mae": 47.17,
+      "rmse": 69.86
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "hr_cos",
+      "importance": 0.7725
+    },
+    {
+      "feature": "hr_sin",
+      "importance": 0.4123
+    },
+    {
+      "feature": "workingday",
+      "importance": 0.2447
+    },
+    {
+      "feature": "temp",
+      "importance": 0.0572
+    },
+    {
+      "feature": "hum",
+      "importance": 0.0353
+    },
+    {
+      "feature": "atemp",
+      "importance": 0.0311
+    },
+    {
+      "feature": "wd_sin",
+      "importance": 0.0143
+    },
+    {
+      "feature": "weather_3",
+      "importance": 0.0131
+    }
+  ],
+  "cnt_quantiles": {
+    "q50": 142.0,
+    "q75": 281.0,
+    "q90": 451.2000000000007,
+    "q97": 638.0
+  },
+  "default_fare": 1000,
+  "trained_at": "2026-12-08 18:06"
+}

@@ -6,6 +6,7 @@
 - 하나의 주제(공유자전거 운영 지원) 아래 3가지 기능을 제공한다.
     기능 A. 시간대별 대여 수요 예측
     기능 B. 일일 예상 수익 계산
+    기능 C. 수요 등급 판정 및 재배치 권고
 
 [실행]  python app.py
 """
@@ -225,6 +226,40 @@ def feature_b(model, meta):
 
 
 # ---------------------------------------------------------------
+# 기능 C. 수요 등급 판정 및 재배치 권고
+# ---------------------------------------------------------------
+def feature_c(model, meta):
+    print(f"\n[기능 C] 수요 등급 판정 및 재배치 권고")
+    print("예측 수요를 학습 데이터 분포와 비교해 등급을 매기고 운영 조치를 제안합니다.")
+    cond = read_common_conditions(meta)
+    hour = ask_int("시각 (0~23)", 0, 23, default=8)
+
+    pred = predict_count(model, meta, hour=hour, **cond)
+    q = meta["cnt_quantiles"]           # q50, q75, q90, q97
+
+    if pred >= q["q97"]:
+        grade, action = "S", "매우 혼잡 예상. 자전거 추가 배치 + 거치대 확보 필요"
+    elif pred >= q["q90"]:
+        grade, action = "A", "혼잡 예상. 피크 30분 전 사전 재배치 권장"
+    elif pred >= q["q75"]:
+        grade, action = "B", "보통 이상. 현재 배치 유지, 모니터링 권장"
+    elif pred >= q["q50"]:
+        grade, action = "C", "보통 수준. 특별 조치 불필요"
+    else:
+        grade, action = "D", "수요 적음. 일부 자전거를 인근 거치대로 이동 가능"
+
+    print(SUB)
+    print(f"예측 수요: 약 {pred:.0f} 건 / 시간")
+    print(f"수요 등급: {grade}")
+    print(f"권고 조치: {action}")
+    print("기준값(학습 데이터 분포):")
+    print(f"  ▸ 중앙값(q50) {q['q50']:.0f}건 | 75% {q['q75']:.0f}건 | "
+          f"90% {q['q90']:.0f}건 | 97% {q['q97']:.0f}건")
+    ratio = pred / q["q50"]
+    print(f"  ▸ 중앙값 대비 {ratio:.2f}배")
+
+
+# ---------------------------------------------------------------
 # 메인 메뉴
 # ---------------------------------------------------------------
 def show_intro(meta):
@@ -247,6 +282,7 @@ def main():
         print("\n메뉴를 선택하세요.")
         print("  1. 시간대별 대여 수요 예측")
         print("  2. 일일 예상 수익 계산")
+        print("  3. 수요 등급 판정 및 재배치 권고")
         print("  0. 종료")
         choice = input("선택: ").strip()
 
@@ -254,6 +290,8 @@ def main():
             feature_a(model, meta)
         elif choice == "2":
             feature_b(model, meta)
+        elif choice == "3":
+            feature_c(model, meta)
         elif choice == "0":
             print("\n서비스를 종료합니다.")
             break
